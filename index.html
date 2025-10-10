@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mini Application de Prise de Notes de Cours</title>
-    <!-- Chargement de Tailwind CSS pour le style -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* Configuration de la police Inter */
@@ -35,20 +34,32 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex antialiased">
+<body class="min-h-screen antialiased flex flex-col lg:flex-row">
 
-    <div id="app-container" class="w-full max-w-7xl mx-auto flex h-screen shadow-2xl bg-white rounded-xl overflow-hidden my-4">
+    <div id="app-container" class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row h-screen lg:h-auto lg:shadow-2xl bg-white lg:rounded-xl overflow-hidden my-0 lg:my-4 relative">
 
-        <!-- Colonne de Navigation (Matières) -->
-        <div class="w-72 bg-gray-800 text-white flex flex-col p-6 overflow-y-auto custom-scrollbar">
+        <button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 bg-indigo-600 text-white rounded-lg shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+        </button>
+
+        <div id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-gray-800 text-white flex-col p-6 overflow-y-auto custom-scrollbar transform -translate-x-full transition-transform duration-300 ease-in-out z-40
+                lg:relative lg:translate-x-0 lg:flex lg:shadow-xl">
             <h1 class="text-3xl font-extrabold mb-8 border-b border-gray-700 pb-3">
                 <span class="text-indigo-400">Cours</span>Notes
             </h1>
+            
+            <button id="close-menu-button" class="lg:hidden absolute top-4 right-4 text-gray-400 hover:text-white transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
 
             <div class="mb-6">
                 <h2 class="text-lg font-semibold mb-2 text-gray-300">Ajouter une Matière</h2>
                 <input type="text" id="subject-input" placeholder="Nom de la matière..."
-                       class="w-full p-2 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-indigo-500 focus:border-indigo-500 border-none">
+                        class="w-full p-2 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:ring-indigo-500 focus:border-indigo-500 border-none">
                 <button onclick="addSubject()"
                         class="mt-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition duration-150 ease-in-out shadow-lg transform hover:scale-[1.01]">
                     Ajouter
@@ -57,13 +68,10 @@
 
             <h2 class="text-xl font-bold mb-4 border-t pt-4 border-gray-700 text-indigo-400">Mes Matières</h2>
             <ul id="subjects-list" class="space-y-2 flex-grow">
-                <!-- Les matières seront insérées ici par JS -->
-            </ul>
+                </ul>
 
-            <!-- Zone d'Import/Export -->
             <div class="mt-8 pt-4 border-t border-gray-700 space-y-3">
                 <h3 class="text-md font-semibold text-gray-400">Gestion des données</h3>
-
                 <button onclick="exportData()"
                         class="w-full bg-gray-600 hover:bg-gray-500 text-white font-medium py-2 px-4 rounded-lg transition duration-150 ease-in-out flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
@@ -71,7 +79,6 @@
                     </svg>
                     Exporter les données (JSON)
                 </button>
-
                 <input type="file" id="import-file" accept=".json" class="hidden" onchange="handleImport(event)">
                 <button onclick="document.getElementById('import-file').click()"
                         class="w-full bg-gray-600 hover:bg-gray-500 text-white font-medium py-2 px-4 rounded-lg transition duration-150 ease-in-out flex items-center justify-center">
@@ -83,52 +90,45 @@
             </div>
         </div>
 
-        <!-- Colonne de Contenu (Notes) -->
-        <div class="flex-grow flex flex-col bg-white p-8 overflow-hidden">
-            <header class="mb-8 pb-4 border-b">
-                <h2 id="current-subject-title" class="text-4xl font-bold text-gray-900">
+        <div class="flex-grow flex flex-col bg-white p-4 sm:p-8 overflow-hidden">
+            <header class="mb-6 pb-4 border-b">
+                <h2 id="current-subject-title" class="text-2xl sm:text-4xl font-bold text-gray-900">
                     Sélectionnez une matière
                 </h2>
-                <p class="text-gray-500 mt-1">
+                <p class="text-gray-500 mt-1 text-sm sm:text-base">
                     Ajoutez vos notes de cours pour la matière sélectionnée.
                 </p>
             </header>
 
-            <!-- Zone d'ajout de Note -->
-            <div id="note-input-area" class="mb-8 p-4 bg-indigo-50 rounded-xl border border-indigo-200 hidden">
-                <h3 class="text-xl font-semibold mb-3 text-indigo-800">Nouvelle Note de Cours</h3>
+            <div id="note-input-area" class="mb-6 p-4 bg-indigo-50 rounded-xl border border-indigo-200 hidden">
+                <h3 class="text-lg sm:text-xl font-semibold mb-3 text-indigo-800">Nouvelle Note de Cours</h3>
                 <textarea id="note-content-input"
-                          placeholder="Saisissez le contenu de votre note ici..."
-                          rows="4"
-                          class="w-full p-3 border border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 resize-none text-gray-700"></textarea>
+                            placeholder="Saisissez le contenu de votre note ici..."
+                            rows="4"
+                            class="w-full p-3 border border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 resize-none text-gray-700"></textarea>
                 <button onclick="addNote()"
                         class="mt-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition duration-150 ease-in-out shadow-md">
                     Enregistrer la Note
                 </button>
             </div>
 
-            <!-- Liste des Notes -->
             <div class="flex-grow overflow-y-auto custom-scrollbar">
-                <p id="no-subject-selected" class="text-gray-500 text-center text-lg mt-12">
-                    Veuillez sélectionner une matière dans le menu de gauche pour afficher et ajouter des notes.
+                <p id="no-subject-selected" class="text-gray-500 text-center text-base sm:text-lg mt-12">
+                    Veuillez sélectionner une matière dans le menu pour afficher et ajouter des notes.
                 </p>
                 <div id="notes-list" class="space-y-6">
-                    <!-- Les notes seront insérées ici par JS -->
-                </div>
+                    </div>
             </div>
         </div>
 
-        <!-- Boîte de Message/Modale Personnalisée (Remplacement d'alert/confirm) -->
-        <div id="message-box" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div id="message-box" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
             <div class="bg-white p-6 rounded-xl shadow-2xl max-w-lg w-full">
                 <h4 id="message-title" class="text-xl font-bold mb-3 text-gray-800"></h4>
-                <!-- Conteneur pour le contenu variable (texte ou input/textarea) -->
                 <div id="message-content" class="mb-4 text-gray-600">
                     <p id="message-text"></p>
                 </div>
                 <div id="message-actions" class="flex justify-end space-x-3">
-                    <!-- Les boutons seront insérés ici par JS -->
-                </div>
+                    </div>
             </div>
         </div>
 
@@ -216,7 +216,6 @@
                             ${count}
                         </span>
                         
-                        <!-- Bouton Modifier Nom -->
                         <button onclick="event.stopPropagation(); editSubjectName('${id}', '${subject.name}')"
                                 class="p-1 rounded-full text-gray-300 hover:text-yellow-400 hover:bg-gray-700 transition duration-150 ml-2" title="Modifier le nom">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -224,7 +223,6 @@
                             </svg>
                         </button>
                         
-                        <!-- Bouton Supprimer Matière -->
                         <button onclick="event.stopPropagation(); deleteSubject('${id}', '${subject.name}')"
                                 class="p-1 rounded-full text-gray-300 hover:text-red-400 hover:bg-gray-700 transition duration-150" title="Supprimer la matière">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -268,7 +266,7 @@
             const sortedNotes = subject.notes.sort((a, b) => new Date(b.updated || b.created) - new Date(a.updated || a.created));
 
             if (sortedNotes.length === 0) {
-                list.innerHTML = '<p class="text-gray-400 text-center mt-12 text-lg italic">Aucune note enregistrée pour cette matière. Commencez à écrire !</p>';
+                list.innerHTML = '<p class="text-gray-400 text-center mt-12 text-base italic">Aucune note enregistrée pour cette matière. Commencez à écrire !</p>';
                 return;
             }
 
@@ -306,7 +304,6 @@
                 noteCard.innerHTML = `
                     <div class="flex justify-between items-start mb-2">
                         <div class="text-sm font-semibold">
-                            <!-- Affichage des deux dates -->
                             <p class="text-indigo-600 mb-1">
                                 Créé: ${createdDate}
                             </p>
@@ -318,7 +315,6 @@
                             }
                         </div>
                         <div class="flex space-x-2">
-                            <!-- Bouton Modifier Note -->
                             <button onclick="editNote('${selectedSubjectId}', '${note.id}', \`${note.content.replace(/`/g, '\\`')}\`)"
                                     class="text-blue-400 hover:text-blue-600 transition duration-150 p-1 rounded-full hover:bg-blue-50 focus:outline-none" title="Modifier la note">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -326,7 +322,6 @@
                                 </svg>
                             </button>
 
-                            <!-- Bouton Supprimer Note -->
                             <button onclick="deleteNote('${note.id}')"
                                     class="text-red-400 hover:text-red-600 transition duration-150 p-1 rounded-full hover:bg-red-50 focus:outline-none" title="Supprimer la note">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -335,8 +330,7 @@
                             </button>
                         </div>
                     </div>
-                    <!-- Contenu de la note tronqué pour l'aperçu -->
-                    <p class="whitespace-pre-wrap text-gray-700 leading-relaxed">
+                    <p class="whitespace-pre-wrap text-gray-700 leading-relaxed text-sm">
                         ${displayContent}
                     </p>
                 `;
@@ -452,6 +446,12 @@
         function selectSubject(id) {
             selectedSubjectId = id;
             renderSubjects();
+            // Fermer le menu mobile après la sélection d'une matière
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('translate-x-0')) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+            }
         }
 
         /**
@@ -475,7 +475,7 @@
                 id: generateId(),
                 content: content,
                 created: now, // Date de création
-                updated: now  // Date de première sauvegarde
+                updated: now // Date de première sauvegarde
             };
 
             courseData[selectedSubjectId].notes.push(newNote);
@@ -684,6 +684,18 @@
             modal.classList.remove('hidden');
         }
 
+        // --- Logique pour le menu mobile ---
+        document.getElementById('mobile-menu-button').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+        });
+
+        document.getElementById('close-menu-button').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.remove('translate-x-0');
+            sidebar.classList.add('-translate-x-full');
+        });
 
         // --- Initialisation ---
 
